@@ -5,6 +5,8 @@ import codequest.data.CampaignData.ClassInfo;
 import codequest.data.JoinCode;
 import codequest.data.ProfessorData;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.Group;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.Align;
 
@@ -16,7 +18,15 @@ import java.util.List;
  */
 public class ProfessorClassManagementScreen extends ProfessorScreen {
 
-    private static final int MAX_ROWS = 8;
+    /** The roster's window: the rows scroll inside it, between the count line and the class details. */
+    private static final float LIST_X = 84;
+    private static final float LIST_Y = 292;
+    private static final float LIST_W = 1760;
+    private static final float LIST_H = 476;
+    private static final float ROW_STEP = 55;
+
+    private ScrollPane roster;
+    private ScrollPane.ScrollPaneStyle rosterStyle;
 
     private final ProfessorData data = new ProfessorData();
     private ClassInfo cls;
@@ -53,19 +63,19 @@ public class ProfessorClassManagementScreen extends ProfessorScreen {
                         inClass.contains(h.username().toLowerCase()), h)).toList(),
                 ProfessorData.StudentHit::username, hit -> { });
 
-        // class details and the danger zone sit at the bottom
-        rect(90, 800, 1740, 3, new Color(1f, 1f, 1f, 0.12f));
-        text("Class details", 90, 815, 400, 36, 1.7f, AMBER, Align.left);
+        // class details sit under the roster; the certificate periods and the danger zone are on the lines below them
+        rect(90, 776, 1740, 3, new Color(1f, 1f, 1f, 0.12f));
+        text("Class details", 90, 784, 400, 34, 1.7f, AMBER, Align.left);
         this.ended = cls.ended();
-        nameField = textField("Section", false, 90, 860, 200, 64);
+        nameField = textField("Section", false, 90, 824, 260, 56);
         nameField.setText(cls.sectionName());
-        courseField = textField("Course code", false, 300, 860, 150, 64);
+        courseField = textField("Course code", false, 368, 824, 150, 56);
         courseField.setText(cls.courseCode());
-        subjectField = textField("Subject name", false, 460, 860, 400, 64);
+        subjectField = textField("Subject name", false, 536, 824, 380, 56);
         subjectField.setText(cls.subject() == null ? "" : cls.subject());
-        termField = textField("Term", false, 870, 860, 300, 64);
+        termField = textField("Term", false, 934, 824, 300, 56);
         termField.setText(cls.term() == null ? "" : cls.term());
-        solidButton("Save", 1180, 860, 100, 64, GOOD, this::saveDetails);
+        solidButton("Save", 1252, 824, 120, 56, GOOD, this::saveDetails);
         base = mark();
         load("Loading the class...", () -> {
             closure = data.closure(cls.id());
@@ -132,6 +142,8 @@ public class ProfessorClassManagementScreen extends ProfessorScreen {
 
     private void rebuild(List<ProfessorData.Student> students) {
         inClass = students.stream().map(st -> st.username().toLowerCase()).collect(java.util.stream.Collectors.toSet());
+        float scrolled = roster == null ? 0 : roster.getScrollY(); // a rebuild (drop, save) must not jump back to the top
+        roster = null;
         clearFrom(base);
         drawJoinCode();
         text(students.size() + (students.size() == 1 ? " student" : " students") + " in this class", 90, 250, 400, 40, 1.8f,
@@ -150,41 +162,66 @@ public class ProfessorClassManagementScreen extends ProfessorScreen {
                 cls.manual() ? new Color(0.5f, 0.33f, 0.1f, 1f) : BUTTON, this::togglePacing);
         if (students.isEmpty()) {
             text("Nobody is enrolled yet. Search a student above by name, username or student number.", 90, 305, 1700, 40, 1.6f, MUTED, Align.left);
-        }
-        for (int i = 0; i < Math.min(students.size(), MAX_ROWS); i++) {
-            ProfessorData.Student s = students.get(i);
-            float y = 295 + i * 62;
-            rect(90, y, 1740, 54, ROW);
-            text(s.username(), 110, y, 500, 54, 1.7f, Color.WHITE, Align.left);
-            text(s.label(), 640, y, 620, 54, 1.5f, MUTED, Align.left, PixelFonts.Face.SANS).setEllipsis(true);
-            solidButton("Analysis", 1290, y + 4, 170, 46, new Color(0.2f, 0.42f, 0.78f, 1f),
-                    () -> game.setScreen(new ProfessorStudentAnalysisScreen(game, username, cls, s,
-                            () -> game.setScreen(new ProfessorClassManagementScreen(game, username, cls)))));
-            boolean armed = dropArmed == s.id();
-            solidButton(armed ? "Click again to drop" : "Drop", 1480, y + 4, 330, 46,
-                    armed ? new Color(0.6f, 0.2f, 0.2f, 1f) : new Color(0.35f, 0.18f, 0.18f, 1f), () -> drop(s, students));
-        }
-        if (students.size() > MAX_ROWS) {
-            text("+ " + (students.size() - MAX_ROWS) + " more not shown", 90, 780, 1700, 30, 1.3f, MUTED, Align.left);
+        } else {
+            drawRoster(students, scrolled);
         }
         // which grading periods (and the subject) are confirmed complete: certificates wait for this
-        text("Certificates are given only for periods marked Done.", 90, 826, 1100, 30, 1.2f, MUTED, Align.left,
+        text("Certificates are given only for periods marked Done.", 90, 892, 1100, 30, 1.25f, MUTED, Align.left,
                 PixelFonts.Face.SANS);
         float bx = 90;
         for (codequest.data.Period p : codequest.data.Period.values()) {
             boolean done = closure.isClosed(p);
-            solidButton(p.label() + (done ? ": Done" : ": Open"), bx, 862, 210, 60,
+            solidButton(p.label() + (done ? ": Done" : ": Open"), bx, 930, 230, 56,
                     done ? GOOD : BUTTON, () -> toggleClosure(p));
-            bx += 222;
+            bx += 242;
         }
-        solidButton(closure.subject() ? "Subject: Done" : "Subject: Open", bx, 862, 250, 60,
+        solidButton(closure.subject() ? "Subject: Done" : "Subject: Open", bx, 930, 250, 56,
                 closure.subject() ? GOOD : BUTTON, () -> toggleClosure(null));
-        solidButton(deleteArmed ? "Click again: delete the whole class" : "Delete class", 1290, 860, 540, 64,
+        solidButton(deleteArmed ? "Click again to delete" : "Delete class", 1390, 930, 440, 56,
                 deleteArmed ? new Color(0.7f, 0.15f, 0.15f, 1f) : new Color(0.35f, 0.18f, 0.18f, 1f), this::deleteClass);
         if (deleteArmed) {
-            text("Deletes the class, its lessons, questions and results.", 1290, 930, 540,
-                    60, 1.2f, new Color(1f, 0.6f, 0.55f, 1f), Align.topLeft).setWrap(true);
+            text("Deletes the class, its lessons, questions and results.", 1390, 824, 440,
+                    56, 1.2f, new Color(1f, 0.6f, 0.55f, 1f), Align.left, PixelFonts.Face.SANS).setWrap(true);
         }
+    }
+
+    /** Every student of the class, one row each, in a list that scrolls with the mouse wheel or its bar. */
+    private void drawRoster(List<ProfessorData.Student> students, float scrolled) {
+        float height = Math.max(LIST_H, students.size() * ROW_STEP + 4);
+        Group rows = new Group();
+        rows.setSize(LIST_W - 14, height);
+        // the helpers measure y from the top of the screen, so the list's own top edge sits this far down from it
+        float top = VIRTUAL_HEIGHT - height;
+        fill(rows, () -> {
+            for (int i = 0; i < students.size(); i++) {
+                ProfessorData.Student s = students.get(i);
+                float y = top + 3 + i * ROW_STEP;
+                rect(90 - LIST_X, y, 1720, 49, ROW);
+                text(s.username(), 110 - LIST_X, y, 500, 49, 1.6f, Color.WHITE, Align.left).setEllipsis(true);
+                text(s.label(), 640 - LIST_X, y, 610, 49, 1.4f, MUTED, Align.left, PixelFonts.Face.SANS).setEllipsis(true);
+                solidButton("Analysis", 1270 - LIST_X, y + 4, 170, 41, new Color(0.2f, 0.42f, 0.78f, 1f),
+                        () -> game.setScreen(new ProfessorStudentAnalysisScreen(game, username, cls, s,
+                                () -> game.setScreen(new ProfessorClassManagementScreen(game, username, cls)))));
+                boolean armed = dropArmed == s.id();
+                solidButton(armed ? "Click again to drop" : "Drop", 1460 - LIST_X, y + 4, 330, 41,
+                        armed ? new Color(0.6f, 0.2f, 0.2f, 1f) : new Color(0.35f, 0.18f, 0.18f, 1f),
+                        () -> drop(s, students));
+            }
+        });
+        if (rosterStyle == null) {
+            rosterStyle = scrollStyle();
+        }
+        roster = new ScrollPane(rows, rosterStyle);
+        roster.setFadeScrollBars(false);
+        roster.setScrollingDisabled(true, false);
+        roster.setFlickScroll(false);
+        roster.setOverscroll(false, false);
+        placeTopLeft(roster, LIST_X, LIST_Y, LIST_W, LIST_H);
+        addToScreen(roster);
+        roster.validate();
+        roster.setScrollY(scrolled);
+        roster.updateVisualScroll();
+        stage.setScrollFocus(roster); // the wheel scrolls the list without clicking it first
     }
 
     private void add() {

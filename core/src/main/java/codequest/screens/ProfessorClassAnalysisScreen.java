@@ -69,12 +69,12 @@ public class ProfessorClassAnalysisScreen extends ProfessorScreen {
         kpi(3, "Need attention", String.valueOf(st.attention().size()), st.attention().isEmpty() ? OK : LOW, cw);
 
         // ── grading periods ──
-        card(60, 270, 880, 330);
-        text("Grading periods", 90, 282, 600, 36, 1.7f, AMBER, Align.left);
+        card(60, 282, 880, 322);
+        text("Grading periods", 90, 292, 600, 36, 1.7f, AMBER, Align.left);
         if (st.periods().isEmpty()) {
-            text("No lessons yet.", 90, 340, 600, 30, 1.4f, MUTED, Align.left);
+            text("No lessons yet.", 90, 348, 600, 30, 1.4f, MUTED, Align.left);
         }
-        float y = 330;
+        float y = 340;
         for (ClassStats.PeriodStat p : st.periods()) {
             text(p.period().label(), 90, y, 200, 44, 1.5f, Color.WHITE, Align.left);
             rect(300, y + 10, 380, 24, new Color(0.08f, 0.1f, 0.14f, 1f));
@@ -86,36 +86,36 @@ public class ProfessorClassAnalysisScreen extends ProfessorScreen {
         }
 
         // ── where the class struggled ──
-        card(980, 270, 880, 330);
-        text("Where the class struggled", 1010, 282, 800, 36, 1.7f, AMBER, Align.left);
+        card(980, 282, 880, 322);
+        text("Where the class struggled", 1010, 292, 800, 36, 1.7f, AMBER, Align.left);
         List<Map.Entry<String, int[]>> weakest = new ArrayList<>(loaded.topics().classTopics().entrySet());
         weakest.sort((a, b) -> Double.compare(rate(a.getValue()), rate(b.getValue())));
         if (weakest.isEmpty()) {
-            text("No answers recorded yet.", 1010, 330, 800, 30, 1.4f, MUTED, Align.left);
+            text("No answers recorded yet.", 1010, 338, 800, 30, 1.4f, MUTED, Align.left);
         }
         for (int i = 0; i < Math.min(3, weakest.size()); i++) {
             int[] c = weakest.get(i).getValue();
-            text(label(weakest.get(i).getKey()), 1010, 326 + i * 34, 300, 32, 1.4f, Color.WHITE, Align.left);
-            text(Math.round(rate(c) * 100) + "% right   (" + c[1] + " answers)", 1320, 326 + i * 34, 500, 32, 1.4f,
+            text(label(weakest.get(i).getKey()), 1010, 330 + i * 30, 300, 30, 1.4f, Color.WHITE, Align.left);
+            text(Math.round(rate(c) * 100) + "% right   (" + c[1] + " answers)", 1320, 330 + i * 30, 500, 30, 1.4f,
                     rate(c) < 0.5 ? LOW : MUTED, Align.left);
         }
-        text("Lessons that need a look", 1010, 440, 800, 30, 1.5f, AMBER, Align.left);
+        text("Lessons that need a look", 1010, 426, 800, 28, 1.5f, AMBER, Align.left);
         List<ClassStats.LessonStat> hard = st.lowestGrade(2);
         List<ClassStats.LessonStat> least = st.leastCompleted(2);
-        float ly = 476;
+        float ly = 458;
         for (ClassStats.LessonStat l : hard) {
             text("Lowest grade:  " + l.lesson().label() + " - " + l.lesson().title(), 1010, ly, 560, 30, 1.25f, Color.WHITE,
                     Align.left, PixelFonts.Face.SANS).setEllipsis(true);
             text(l.averageGrade() + "% average", 1580, ly, 250, 30, 1.25f, l.averageGrade() < 50 ? LOW : MUTED, Align.left,
                     PixelFonts.Face.SANS);
-            ly += 30;
+            ly += 28;
         }
         for (ClassStats.LessonStat l : least) {
             text("Least completed:  " + l.lesson().label() + " - " + l.lesson().title(), 1010, ly, 560, 30, 1.25f, Color.WHITE,
                     Align.left, PixelFonts.Face.SANS).setEllipsis(true);
             text(l.completed() + " of " + l.students() + " students", 1580, ly, 250, 30, 1.25f, MUTED, Align.left,
                     PixelFonts.Face.SANS);
-            ly += 30;
+            ly += 28;
         }
 
         // ── students who need attention ──
@@ -126,20 +126,20 @@ public class ProfessorClassAnalysisScreen extends ProfessorScreen {
         }
         for (int i = 0; i < Math.min(ATTENTION_ROWS, st.attention().size()); i++) {
             ClassStats.StudentRow r = st.attention().get(i);
-            float ry = 680 + i * 54;
-            rect(90, ry, 1180, 48, ROW);
-            solidButton(r.student().username(), 98, ry + 2, 330, 44, ROW, Color.WHITE,
+            float ry = 676 + i * 52;
+            rect(90, ry, 1180, 46, ROW);
+            solidButton(r.student().username(), 98, ry + 2, 330, 42, ROW, Color.WHITE,
                     () -> game.setScreen(new ProfessorStudentAnalysisScreen(game, username, cls, r.student(),
                             () -> game.setScreen(new ProfessorClassAnalysisScreen(game, username, cls)))));
-            text(r.summary().note(), 450, ry, 260, 48, 1.3f, LOW, Align.left);
-            text(r.summary().done() + " / " + r.summary().total() + " lessons", 720, ry, 240, 48, 1.3f, MUTED, Align.left);
-            text(r.summary().averageGrade() < 0 ? "-" : r.summary().averageGrade() + "%", 980, ry, 120, 48, 1.3f, Color.WHITE,
+            text(r.summary().note(), 450, ry, 250, 46, 1.3f, LOW, Align.left);
+            text(r.summary().done() + " / " + r.summary().total() + " lessons", 710, ry, 200, 46, 1.3f, MUTED, Align.left);
+            text(r.summary().averageGrade() < 0 ? "-" : r.summary().averageGrade() + "%", 920, ry, 90, 46, 1.3f, Color.WHITE,
                     Align.left);
-            text(r.summary().attempts() + " attempts", 1090, ry, 170, 48, 1.2f, MUTED, Align.left);
+            text(r.summary().attempts() + " attempts", 1030, ry, 180, 46, 1.3f, MUTED, Align.left);
         }
         if (st.attention().size() > ATTENTION_ROWS) {
-            text("+ " + (st.attention().size() - ATTENTION_ROWS) + " more: see Overall class performance", 90, 1002, 900, 24,
-                    1.1f, MUTED, Align.left, PixelFonts.Face.SANS);
+            text("+ " + (st.attention().size() - ATTENTION_ROWS) + " more: see Overall class performance", 660, 638, 570, 26,
+                    1.1f, MUTED, Align.right, PixelFonts.Face.SANS);
         }
 
         // ── certificates and the AI analysis ──
@@ -161,10 +161,7 @@ public class ProfessorClassAnalysisScreen extends ProfessorScreen {
     }
 
     private void kpi(int slot, String caption, String value, Color color, float w) {
-        float x = 60 + slot * (w + 20);
-        statTile(x, 145, w, 105, color);
-        text(caption, x + 30, 162, w - 50, 30, 1.2f, MUTED, Align.left, PixelFonts.Face.SANS);
-        text(value, x + 30, 192, w - 50, 54, 2.7f, color, Align.left);
+        kpiTile(60 + slot * (w + 20), 138, w, 130, caption, value, color);
     }
 
     /** The class's numbers for the AI: statistics only, students as S1, S2, ... (names stay here and are put back). */

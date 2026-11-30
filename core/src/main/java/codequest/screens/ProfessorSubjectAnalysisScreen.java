@@ -100,43 +100,43 @@ public class ProfessorSubjectAnalysisScreen extends ProfessorScreen {
         kpi(3, "Students who need attention", String.valueOf(st.attention()), st.attention() == 0 ? OK : LOW);
 
         // ── the sections, side by side ──
-        card(60, 295, 1240, 380);
-        text("Sections", 90, 305, 500, 36, 1.7f, AMBER, Align.left);
-        text("SECTION", 90, 348, 300, 30, 1.2f, MUTED, Align.left);
-        text("STUDENTS", 480, 348, 140, 30, 1.2f, MUTED, Align.left);
-        text("DONE", 640, 348, 120, 30, 1.2f, MUTED, Align.left);
-        text("AVG GRADE", 780, 348, 160, 30, 1.2f, MUTED, Align.left);
-        text("ATTENTION", 950, 348, 150, 30, 1.2f, MUTED, Align.left);
+        card(60, 308, 1240, 367);
+        text("Sections", 90, 316, 500, 36, 1.7f, AMBER, Align.left);
+        text("SECTION", 90, 356, 300, 30, 1.2f, MUTED, Align.left);
+        text("STUDENTS", 480, 356, 140, 30, 1.2f, MUTED, Align.left);
+        text("DONE", 640, 356, 120, 30, 1.2f, MUTED, Align.left);
+        text("AVG GRADE", 780, 356, 160, 30, 1.2f, MUTED, Align.left);
+        text("ATTENTION", 950, 356, 150, 30, 1.2f, MUTED, Align.left);
         SubjectStats.Section best = st.bestSection();
         for (int i = 0; i < Math.min(SECTION_ROWS, st.sections().size()); i++) {
             SubjectStats.Section s = st.sections().get(i);
-            float y = 384 + i * 56;
-            rect(90, y, 1180, 50, ROW);
-            text(s.cls().sectionName() + (s == best && st.sections().size() > 1 ? "  *" : ""), 100, y, 370, 50, 1.4f, Color.WHITE,
+            float y = 388 + i * 53;
+            rect(90, y, 1180, 48, ROW);
+            text(s.cls().sectionName() + (s == best && st.sections().size() > 1 ? "  *" : ""), 110, y, 360, 48, 1.4f, Color.WHITE,
                     Align.left).setEllipsis(true);
-            text(String.valueOf(s.stats().students()), 480, y, 140, 50, 1.4f, Color.WHITE, Align.left);
-            text(s.stats().completionPercent() + "%", 640, y, 120, 50, 1.4f, Color.WHITE, Align.left);
-            text(s.stats().averageGrade() < 0 ? "-" : s.stats().averageGrade() + "%", 780, y, 160, 50, 1.4f,
+            text(String.valueOf(s.stats().students()), 480, y, 140, 48, 1.4f, Color.WHITE, Align.left);
+            text(s.stats().completionPercent() + "%", 640, y, 120, 48, 1.4f, Color.WHITE, Align.left);
+            text(s.stats().averageGrade() < 0 ? "-" : s.stats().averageGrade() + "%", 780, y, 160, 48, 1.4f,
                     s.stats().averageGrade() >= 0 && s.stats().averageGrade() < 50 ? LOW : Color.WHITE, Align.left);
-            text(String.valueOf(s.stats().attention().size()), 950, y, 100, 50, 1.4f, s.stats().attention().isEmpty() ? OK : LOW,
+            text(String.valueOf(s.stats().attention().size()), 950, y, 100, 48, 1.4f, s.stats().attention().isEmpty() ? OK : LOW,
                     Align.left);
             ClassInfo c = s.cls();
-            solidButton("Open", 1085, y + 4, 170, 42, new Color(0.2f, 0.42f, 0.78f, 1f),
+            solidButton("Open", 1070, y + 4, 170, 40, new Color(0.2f, 0.42f, 0.78f, 1f),
                     () -> game.setScreen(new ProfessorClassAnalysisScreen(game, username, c)));
         }
         if (st.sections().size() > SECTION_ROWS) {
-            text("+ " + (st.sections().size() - SECTION_ROWS) + " more sections", 90, 660, 700, 24, 1.1f, MUTED, Align.left);
+            text("+ " + (st.sections().size() - SECTION_ROWS) + " more sections", 660, 322, 570, 24, 1.1f, MUTED, Align.right);
         } else if (best != null && st.sections().size() > 1) {
-            text("*  highest average grade", 90, 660, 700, 24, 1.1f, MUTED, Align.left, PixelFonts.Face.SANS);
+            text("*  highest average grade", 660, 322, 570, 24, 1.1f, MUTED, Align.right, PixelFonts.Face.SANS);
         }
 
         // ── grading periods, pooled ──
-        card(1340, 295, 520, 380);
-        text("Grading periods", 1370, 305, 460, 36, 1.7f, AMBER, Align.left);
+        card(1340, 308, 520, 367);
+        text("Grading periods", 1370, 316, 460, 36, 1.7f, AMBER, Align.left);
         if (st.periods().isEmpty()) {
-            text("No lessons yet.", 1370, 360, 460, 30, 1.3f, MUTED, Align.left);
+            text("No lessons yet.", 1370, 368, 460, 30, 1.3f, MUTED, Align.left);
         }
-        float py = 355;
+        float py = 364;
         for (SubjectStats.PeriodPool p : st.periods()) {
             text(p.period().label(), 1370, py, 140, 44, 1.4f, Color.WHITE, Align.left);
             rect(1515, py + 10, 190, 22, new Color(0.08f, 0.1f, 0.14f, 1f));
@@ -157,20 +157,20 @@ public class ProfessorSubjectAnalysisScreen extends ProfessorScreen {
         }
         for (int i = 0; i < Math.min(4, weakest.size()); i++) {
             int[] c = weakest.get(i).getValue();
-            text(label(weakest.get(i).getKey()), 90, 750 + i * 34, 260, 32, 1.35f, Color.WHITE, Align.left);
-            text(Math.round(rate(c) * 100) + "% right  (" + c[1] + " answers)", 360, 750 + i * 34, 330, 32, 1.35f,
+            text(label(weakest.get(i).getKey()), 90, 744 + i * 30, 260, 30, 1.35f, Color.WHITE, Align.left);
+            text(Math.round(rate(c) * 100) + "% right  (" + c[1] + " answers)", 360, 744 + i * 30, 330, 30, 1.35f,
                     rate(c) < 0.5 ? LOW : MUTED, Align.left);
         }
-        text("Lowest graded lessons", 90, 898, 800, 30, 1.5f, AMBER, Align.left);
+        text("Lowest graded lessons", 90, 872, 800, 28, 1.5f, AMBER, Align.left);
         List<SubjectStats.LessonRef> hard = st.lowestGrade(3);
         if (hard.isEmpty()) {
-            text("No lesson has been completed yet.", 90, 938, 800, 28, 1.3f, MUTED, Align.left);
+            text("No lesson has been completed yet.", 90, 906, 800, 28, 1.3f, MUTED, Align.left);
         }
         for (int i = 0; i < hard.size(); i++) {
             SubjectStats.LessonRef r = hard.get(i);
-            text(r.cls().sectionName() + "  -  " + r.stat().lesson().label() + ": " + r.stat().lesson().title(), 90, 934 + i * 28,
+            text(r.cls().sectionName() + "  -  " + r.stat().lesson().label() + ": " + r.stat().lesson().title(), 90, 904 + i * 27,
                     760, 28, 1.2f, Color.WHITE, Align.left, PixelFonts.Face.SANS).setEllipsis(true);
-            text(r.stat().averageGrade() + "% average", 870, 934 + i * 28, 300, 28, 1.2f,
+            text(r.stat().averageGrade() + "% average", 870, 904 + i * 27, 300, 28, 1.2f,
                     r.stat().averageGrade() < 50 ? LOW : MUTED, Align.left, PixelFonts.Face.SANS);
         }
 
@@ -186,10 +186,7 @@ public class ProfessorSubjectAnalysisScreen extends ProfessorScreen {
 
     private void kpi(int slot, String caption, String value, Color color) {
         float w = 435;
-        float x = 60 + slot * (w + 20);
-        statTile(x, 190, w, 90, color);
-        text(caption, x + 30, 204, w - 50, 28, 1.15f, MUTED, Align.left, PixelFonts.Face.SANS);
-        text(value, x + 30, 230, w - 50, 50, 2.5f, color, Align.left);
+        kpiTile(60 + slot * (w + 20), 185, w, 112, caption, value, color);
     }
 
     /** The subject numbers for the AI: statistics only; the sections are Section 1, 2, ... so no class name is sent. */

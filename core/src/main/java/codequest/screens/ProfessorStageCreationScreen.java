@@ -275,18 +275,6 @@ public class ProfessorStageCreationScreen extends ProfessorScreen {
         return label;
     }
 
-    /** A slim scroll bar: a faint track and a bright knob. */
-    private ScrollPane.ScrollPaneStyle scrollStyle() {
-        ScrollPane.ScrollPaneStyle style = new ScrollPane.ScrollPaneStyle();
-        TextureRegionDrawable track = new TextureRegionDrawable(new TextureRegion(solidTexture(new Color(1f, 1f, 1f, 0.12f))));
-        track.setMinWidth(14);
-        TextureRegionDrawable knob = new TextureRegionDrawable(new TextureRegion(solidTexture(new Color(0.35f, 0.7f, 1f, 0.95f))));
-        knob.setMinWidth(14);
-        style.vScroll = track;
-        style.vScrollKnob = knob;
-        return style;
-    }
-
     private void generate() {
         String request = promptBox.getText().trim();
         if (request.length() < 5) {

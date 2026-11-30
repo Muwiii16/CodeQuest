@@ -2,9 +2,12 @@ package codequest.screens;
 
 import codequest.Main;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
 
 /**
@@ -20,7 +23,8 @@ public abstract class ProfessorScreen extends BaseScreen {
     protected static final Color ROW = new Color(0.1f, 0.12f, 0.17f, 0.96f);
     protected static final Color BUTTON = new Color(0.2f, 0.24f, 0.33f, 1f);
     protected static final Color GOOD = new Color(0.16f, 0.45f, 0.3f, 1f);
-    protected static final Color MUTED = new Color(0.62f, 0.66f, 0.76f, 1f);
+    protected static final Color MUTED = new Color(0.76f, 0.82f, 0.95f, 1f);
+    private static final Color TILE_CAPTION = new Color(0.93f, 0.95f, 1f, 1f);
 
     protected final Main game;
     protected final String username;
@@ -86,6 +90,32 @@ public abstract class ProfessorScreen extends BaseScreen {
         addToScreen(image);
         image.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
         return image;
+    }
+
+    /**
+     * A number tile with its caption and value stacked inside the dark middle of the picture, which is only about half of
+     * the tile's height, so the tile must be at least 110 tall. The tint shows good or bad; the text stays light to be
+     * readable on it.
+     */
+    protected void kpiTile(float x, float y, float w, float h, String caption, String value, Color tint) {
+        statTile(x, y, w, h, tint);
+        boolean tall = h >= 125;
+        float valueH = tall ? 38 : 34;
+        float top = y + h * 0.51f - (24 + valueH) / 2f;
+        text(caption, x + 44, top, w - 88, 24, 1.15f, TILE_CAPTION, Align.center, PixelFonts.Face.SANS);
+        outlinedText(value, x + 44, top + 24, w - 88, valueH, tall ? 2.4f : 2.1f, Color.WHITE, Align.center);
+    }
+
+    /** A slim scroll bar: a faint track and a bright knob. */
+    protected ScrollPane.ScrollPaneStyle scrollStyle() {
+        ScrollPane.ScrollPaneStyle style = new ScrollPane.ScrollPaneStyle();
+        TextureRegionDrawable track = new TextureRegionDrawable(new TextureRegion(solidTexture(new Color(1f, 1f, 1f, 0.12f))));
+        track.setMinWidth(14);
+        TextureRegionDrawable knob = new TextureRegionDrawable(new TextureRegion(solidTexture(new Color(0.35f, 0.7f, 1f, 0.95f))));
+        knob.setMinWidth(14);
+        style.vScroll = track;
+        style.vScrollKnob = knob;
+        return style;
     }
 
     protected Image card(float x, float y, float w, float h) {
