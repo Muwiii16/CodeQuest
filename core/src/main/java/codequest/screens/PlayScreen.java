@@ -11,6 +11,7 @@ import codequest.content.Difficulty;
 import codequest.content.FallbackChallengeProvider;
 import codequest.content.KindRotation;
 import codequest.content.PooledChallengeProvider;
+import codequest.audio.Audio;
 import codequest.content.ProgramChallengeProvider;
 import codequest.content.ProgramLayout;
 import codequest.content.QuestionDraft;
@@ -203,6 +204,8 @@ public class PlayScreen extends InputAdapter implements Screen {
     private final Random rng;
 
     private Phase phase = Phase.WALKING;
+    /** The music while the hero walks: this lesson's pick of the two walking tracks. */
+    private final Audio.Track walkMusic = Audio.nextWalkTrack();
     private float distance = 0f;
     /** Seconds on screen, drives the hero's run and idle frames. */
     private float animTime;
@@ -501,12 +504,23 @@ public class PlayScreen extends InputAdapter implements Screen {
     @Override
     public void show() {
         Gdx.input.setInputProcessor(this);
+        Audio.music(walkMusic);
+    }
+
+    /** Walking and explanations: the walking music; an open question: the challenge music; the result: the menu music. */
+    private void syncMusic() {
+        Audio.music(switch (phase) {
+            case ENCOUNTER -> Audio.Track.CHALLENGE;
+            case RESULT -> Audio.Track.MENU;
+            default -> walkMusic;
+        });
     }
 
     // ── Update ───────────────────────────────────────────
 
     @Override
     public void render(float delta) {
+        syncMusic();
         update(Math.min(delta, 0.1f));
         updateCamera(Math.min(delta, 0.1f));
         draw();
@@ -858,6 +872,7 @@ public class PlayScreen extends InputAdapter implements Screen {
                 if (t >= 1f) {
                     rig.burst(avatar.x, avatar.y, new Color(1f, 0.35f, 0.3f, 1f), 12, 220f);
                     avatarFlash = 0.45f;
+                    Audio.sfx(Audio.Sfx.HURT);
                     fx = Fx.NONE;
                 }
             }
