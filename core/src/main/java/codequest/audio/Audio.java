@@ -18,7 +18,10 @@ import java.util.Set;
  * <li>{@link Track#MENU}: every screen outside a lesson (login, menus, results, the professor screens);</li>
  * <li>{@link Track#WALK_1} / {@link Track#WALK_2}: the hero walking between towers (a lesson alternates between the two);</li>
  * <li>{@link Track#CHALLENGE}: while a question is open and the projectile is flying;</li>
- * <li>{@link Sfx#HURT}: the hit that lands after a wrong answer or a question that ran out of time.</li>
+ * <li>{@link Sfx#HURT}: the hit that lands after a wrong answer or a question that ran out of time;</li>
+ * <li>{@link Sfx#STRIKE} then {@link Sfx#CORRECT}: the weapon swinging after a right answer, and the projectile going back;</li>
+ * <li>{@link Sfx#CLICK}, {@link Sfx#HINT}: a button press, and a hint being opened;</li>
+ * <li>{@link Sfx#WIN} / {@link Sfx#LOSE}: the lesson ending; {@link Sfx#REWARD}: the reward item being revealed.</li>
  * </ul>
  *
  * Music changes with a fade. F9 turns the sound off and on, F7 and F8 turn it down and up; the choice is remembered. Sound
@@ -61,7 +64,14 @@ public final class Audio {
 
     /** Short sound effects. */
     public enum Sfx {
-        HURT("audio/sfx/hurt.mp3", 1.0f);
+        HURT("audio/sfx/hurt.mp3", 1.0f),
+        CLICK("audio/sfx/click.mp3", 0.9f),
+        STRIKE("audio/sfx/strike.mp3", 1.0f),
+        CORRECT("audio/sfx/correct.mp3", 0.45f),
+        HINT("audio/sfx/hint.mp3", 0.6f),
+        WIN("audio/sfx/win.mp3", 0.4f),
+        LOSE("audio/sfx/lose.mp3", 1.0f),
+        REWARD("audio/sfx/reward.mp3", 1.0f);
 
         private final String path;
         private final float gain;

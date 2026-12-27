@@ -1,5 +1,6 @@
 package codequest.screens;
 
+import codequest.audio.Audio;
 import codequest.Main;
 import codequest.data.DatabaseManager;
 import codequest.data.DatabaseManager.Cosmetic;
@@ -100,6 +101,7 @@ public class RewardRollScreen extends BaseScreen {
 
     private void reveal(RollOutcome outcome, Color rarity, int rank, Label question) {
         Cosmetic won = outcome.cosmetic();
+        Audio.sfx(Audio.Sfx.REWARD);
         // white flash
         Image flash = rect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT, new Color(1f, 1f, 1f, 0f));
         flash.setTouchable(Touchable.disabled);

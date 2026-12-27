@@ -1,5 +1,6 @@
 package codequest.screens;
 
+import codequest.audio.Audio;
 import codequest.Main;
 import codequest.content.AnswerKind;
 import codequest.content.CTopic;
@@ -233,6 +234,7 @@ public class ProfessorLessonScreen extends ProfessorScreen {
         open.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float cx, float cy) {
+                Audio.sfx(Audio.Sfx.CLICK);
                 game.setScreen(new ProfessorQuestionEditScreen(game, username, cls, lesson, q));
             }
 

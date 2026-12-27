@@ -1,5 +1,6 @@
 package codequest.screens;
 
+import codequest.audio.Audio;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
@@ -123,6 +124,7 @@ public abstract class BaseScreen implements Screen {
 
             @Override
             public void clicked(InputEvent event, float cx, float cy) {
+                Audio.sfx(Audio.Sfx.CLICK);
                 action.run();
             }
         });
@@ -438,6 +440,7 @@ public abstract class BaseScreen implements Screen {
 
                         @Override
                         public void clicked(InputEvent event, float px, float py) {
+                            Audio.sfx(Audio.Sfx.CLICK);
                             suggestMute = true;
                             field.setText(pickedText.apply(s.value()));
                             field.setCursorPosition(field.getText().length());
@@ -828,6 +831,7 @@ public abstract class BaseScreen implements Screen {
 
             @Override
             public void clicked(InputEvent event, float cx, float cy) {
+                Audio.sfx(Audio.Sfx.CLICK);
                 action.run();
             }
         });

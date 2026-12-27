@@ -765,6 +765,7 @@ public class PlayScreen extends InputAdapter implements Screen {
             return;
         }
         saved = true;
+        Audio.sfx(!classTest && run.isFailed() ? Audio.Sfx.LOSE : Audio.Sfx.WIN);
         boolean pass = !classTest && !run.isFailed();
         saveDone = false;
         int score = run.score();
@@ -840,7 +841,9 @@ public class PlayScreen extends InputAdapter implements Screen {
             fxToY = source.y();
             int rank = rig == null ? 0 : outfit.weapon() == null ? 0 : outfit.weapon().rarityRank();
             Color color = rank >= 1 ? CosmeticLook.rarityColor(outfit.weapon().rarity()) : new Color(0.6f, 0.82f, 1f, 1f);
+            Audio.sfx(Audio.Sfx.STRIKE);
             rig.strike(pp.x, pp.y, () -> {
+                Audio.sfx(Audio.Sfx.CORRECT);
                 rig.burst(pp.x, pp.y, color, 14 + 8 * rank, 260f + 60f * rank);
                 fx = Fx.KNOCKBACK;
                 fxT = 0f;
@@ -895,28 +898,34 @@ public class PlayScreen extends InputAdapter implements Screen {
             }
             if (aiOpen) {
                 if (aiCloseButton().contains(mx, my)) {
+                    Audio.sfx(Audio.Sfx.CLICK);
                     aiOpen = false;
                 }
                 return true;
             }
             if (continueButton().contains(mx, my)) {
+                Audio.sfx(Audio.Sfx.CLICK);
                 leave();
             } else if (feedbackAvailable() && feedbackButton().contains(mx, my)) {
+                Audio.sfx(Audio.Sfx.CLICK);
                 openFeedback();
             } else if (certificateEligible() && certButton().contains(mx, my)) {
                 // finishing the whole subject gives the grand certificate; otherwise this lesson finished its period
+                Audio.sfx(Audio.Sfx.CLICK);
                 codequest.data.Period which = subjectDone.certificate() != null ? null : lesson.periodEnum();
                 game.setScreen(new CertificateScreen(game, username, subjectDone, which, () -> game.setScreen(afterRun()), "Continue"));
             }
             return true;
         }
         if (sidebarSlide < 0.5f && QUIT_BTN.contains(mx, my)) {
+            Audio.sfx(Audio.Sfx.CLICK);
             leave();
             return true;
         }
         float[] inExplain = toExplain(mx, my);
         if (phase == Phase.FEEDBACK && explainChallenge != null && explainAge > 0.4f
                 && explainContinueButton().contains(inExplain[0], inExplain[1])) {
+            Audio.sfx(Audio.Sfx.CLICK);
             feedbackTimer = 0f;
             return true;
         }
@@ -924,6 +933,7 @@ public class PlayScreen extends InputAdapter implements Screen {
             float[] inPanel = toPanel(mx, my); // the panel is drawn smaller than it is laid out
             if (!classTest && !hintShown && hintButton().contains(inPanel[0], inPanel[1])) {
                 hintShown = true;
+                Audio.sfx(Audio.Sfx.HINT);
                 run.useHint();
                 return true;
             }
@@ -950,6 +960,7 @@ public class PlayScreen extends InputAdapter implements Screen {
                 }
                 for (int i = 0; i < options.size(); i++) {
                     if (lineRect(i).contains(mx, my)) {
+                        Audio.sfx(Audio.Sfx.CLICK);
                         pickedLine = i; // only picks it: a slip of the mouse cannot cost an answer
                         return;
                     }
@@ -966,6 +977,7 @@ public class PlayScreen extends InputAdapter implements Screen {
                     return;
                 }
                 if (clearButton().contains(mx, my)) {
+                    Audio.sfx(Audio.Sfx.CLICK);
                     placed.clear();
                     return;
                 }
@@ -973,6 +985,7 @@ public class PlayScreen extends InputAdapter implements Screen {
                 List<Rect> built = chipRects(labels(placed), builtY(), scale);
                 for (int i = 0; i < built.size(); i++) {
                     if (built.get(i).contains(mx, my)) {
+                        Audio.sfx(Audio.Sfx.CLICK);
                         placed.remove(i); // back to the bank
                         return;
                     }
@@ -981,6 +994,7 @@ public class PlayScreen extends InputAdapter implements Screen {
                 List<Rect> bank = chipRects(labels(left), bankY(), scale);
                 for (int i = 0; i < bank.size(); i++) {
                     if (bank.get(i).contains(mx, my)) {
+                        Audio.sfx(Audio.Sfx.CLICK);
                         placed.add(left.get(i));
                         return;
                     }

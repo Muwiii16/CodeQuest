@@ -1,5 +1,6 @@
 package codequest.screens;
 
+import codequest.audio.Audio;
 import codequest.Main;
 import codequest.data.DatabaseManager;
 import com.badlogic.gdx.Input;
@@ -203,6 +204,7 @@ public class LoginScreen extends BaseScreen {
 
             @Override
             public void clicked(InputEvent event, float cx, float cy) {
+                Audio.sfx(Audio.Sfx.CLICK);
                 onClick.run();
             }
         });
