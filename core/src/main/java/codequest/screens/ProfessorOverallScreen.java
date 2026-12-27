@@ -170,35 +170,34 @@ public class ProfessorOverallScreen extends ProfessorScreen {
         }
         text("AVG SCORE", 90 + nameW + visible * colW, 215, 190, 50, 1.3f, AMBER, Align.center);
 
-        for (int r = 0; r < Math.min(students.size(), 9); r++) {
-            ProfessorData.Student s = students.get(r);
-            float y = 275 + r * 58;
-            rect(90, y, 1740, 52, ROW);
-            // the name opens that student's own analysis
-            solidButton(s.username(), 100, y + 2, nameW - 20, 48, ROW, Color.WHITE,
-                    () -> game.setScreen(new ProfessorStudentAnalysisScreen(game, username, cls, s,
-                            () -> game.setScreen(new ProfessorOverallScreen(game, username, cls)))));
-            Map<Long, Progress> mine = progress.getOrDefault(s.id(), Map.of());
-            for (int i = from; i < to; i++) {
-                Progress p = mine.get(lessons.get(i).stageId());
-                boolean done = p != null && p.completed();
-                text(done && p.rank() != null ? p.rank() : "-", 90 + nameW + (i - from) * colW, y, colW, 52, 1.6f,
-                        done ? AMBER : MUTED, Align.center);
-            }
-            int sum = 0;
-            int counted = 0;
-            for (Lesson l : lessons) {
-                Progress p = mine.get(l.stageId());
-                if (p != null && p.completed()) {
-                    sum += Grades.percent(p.score(), p.max(l.number()));
-                    counted++;
+        scrollArea("students", 86, 273, 1762, 524, 1748, students.size() * 58, () -> {
+            for (int r = 0; r < students.size(); r++) {
+                ProfessorData.Student s = students.get(r);
+                float y = 275 + r * 58;
+                rect(90, y, 1740, 52, ROW);
+                // the name opens that student's own analysis
+                solidButton(s.username(), 100, y + 2, nameW - 20, 48, ROW, Color.WHITE,
+                        () -> game.setScreen(new ProfessorStudentAnalysisScreen(game, username, cls, s,
+                                () -> game.setScreen(new ProfessorOverallScreen(game, username, cls)))));
+                Map<Long, Progress> mine = progress.getOrDefault(s.id(), Map.of());
+                for (int i = from; i < to; i++) {
+                    Progress p = mine.get(lessons.get(i).stageId());
+                    boolean done = p != null && p.completed();
+                    text(done && p.rank() != null ? p.rank() : "-", 90 + nameW + (i - from) * colW, y, colW, 52, 1.6f,
+                            done ? AMBER : MUTED, Align.center);
                 }
+                int sum = 0;
+                int counted = 0;
+                for (Lesson l : lessons) {
+                    Progress p = mine.get(l.stageId());
+                    if (p != null && p.completed()) {
+                        sum += Grades.percent(p.score(), p.max(l.number()));
+                        counted++;
+                    }
+                }
+                text(counted == 0 ? "-" : (sum / counted) + "%", 90 + nameW + visible * colW, y, 190, 52, 1.5f,
+                        Color.WHITE, Align.center);
             }
-            text(counted == 0 ? "-" : (sum / counted) + "%", 90 + nameW + visible * colW, y, 190, 52, 1.5f,
-                    Color.WHITE, Align.center);
-        }
-        if (students.size() > 9) {
-            text("+ " + (students.size() - 9) + " more students not shown", 110, 775, 800, 30, 1.2f, MUTED, Align.left);
-        }
+        });
     }
 }

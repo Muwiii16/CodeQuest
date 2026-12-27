@@ -14,7 +14,6 @@ import java.util.List;
  */
 public class ProfessorJoinRequestsScreen extends ProfessorScreen {
 
-    private static final int ROWS = 8;
 
     private final ProfessorData data = new ProfessorData();
     private final int base;
@@ -47,21 +46,19 @@ public class ProfessorJoinRequestsScreen extends ProfessorScreen {
                     Align.left, PixelFonts.Face.SANS);
             return;
         }
-        for (int i = 0; i < Math.min(requests.size(), ROWS); i++) {
-            JoinRequest r = requests.get(i);
-            float y = 290 + i * 84;
-            rect(90, y, 1740, 74, ROW);
-            text(r.username(), 115, y, 380, 74, 1.7f, Color.WHITE, Align.left);
-            text(r.fullName() == null ? "" : r.fullName(), 500, y, 480, 74, 1.4f, MUTED, Align.left, PixelFonts.Face.SANS)
-                    .setEllipsis(true);
-            text(r.classLabel(), 990, y, 480, 74, 1.4f, AMBER, Align.left, PixelFonts.Face.SANS).setEllipsis(true);
-            solidButton("Approve", 1480, y + 10, 160, 54, GOOD, () -> decide(r, true));
-            solidButton("Reject", 1655, y + 10, 160, 54, new Color(0.35f, 0.18f, 0.18f, 1f), () -> decide(r, false));
-        }
-        if (requests.size() > ROWS) {
-            text("+ " + (requests.size() - ROWS) + " more: they appear as you answer these.", 90, 970, 1740, 30, 1.3f, MUTED,
-                    Align.left);
-        }
+        scrollArea("requests", 86, 288, 1762, 720, 1748, requests.size() * 84, () -> {
+            for (int i = 0; i < requests.size(); i++) {
+                JoinRequest r = requests.get(i);
+                float y = 290 + i * 84;
+                rect(90, y, 1740, 74, ROW);
+                text(r.username(), 115, y, 380, 74, 1.7f, Color.WHITE, Align.left);
+                text(r.fullName() == null ? "" : r.fullName(), 500, y, 480, 74, 1.4f, MUTED, Align.left, PixelFonts.Face.SANS)
+                        .setEllipsis(true);
+                text(r.classLabel(), 990, y, 480, 74, 1.4f, AMBER, Align.left, PixelFonts.Face.SANS).setEllipsis(true);
+                solidButton("Approve", 1480, y + 10, 160, 54, GOOD, () -> decide(r, true));
+                solidButton("Reject", 1655, y + 10, 160, 54, new Color(0.35f, 0.18f, 0.18f, 1f), () -> decide(r, false));
+            }
+        });
     }
 
     private void decide(JoinRequest r, boolean approve) {

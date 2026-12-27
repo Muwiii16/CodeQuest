@@ -126,19 +126,18 @@ public class ProfessorClassCreationScreen extends ProfessorScreen {
                     1.5f, MUTED, Align.topLeft, PixelFonts.Face.SANS).setWrap(true);
             return;
         }
-        for (int i = 0; i < Math.min(students.size(), 11); i++) {
-            String name = students.get(i);
-            float y = 305 + i * 60;
-            rect(1010, y, 820, 54, ROW);
-            text(name, 1030, y, 500, 54, 1.7f, Color.WHITE, Align.left);
-            solidButton("Remove", 1650, y + 4, 160, 46, new Color(0.35f, 0.18f, 0.18f, 1f), () -> {
-                students.remove(name);
-                rebuild();
-            });
-        }
-        if (students.size() > 11) {
-            text("+ " + (students.size() - 11) + " more", 1010, 980, 820, 30, 1.3f, MUTED, Align.left);
-        }
+        scrollArea("added", 1006, 303, 842, 662, 828, students.size() * 60, () -> {
+            for (int i = 0; i < students.size(); i++) {
+                String name = students.get(i);
+                float y = 305 + i * 60;
+                rect(1010, y, 820, 54, ROW);
+                text(name, 1030, y, 500, 54, 1.7f, Color.WHITE, Align.left);
+                solidButton("Remove", 1650, y + 4, 160, 46, new Color(0.35f, 0.18f, 0.18f, 1f), () -> {
+                    students.remove(name);
+                    rebuild();
+                });
+            }
+        });
     }
 
     private void addStudent() {

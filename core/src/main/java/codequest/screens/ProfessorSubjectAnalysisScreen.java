@@ -23,7 +23,6 @@ public class ProfessorSubjectAnalysisScreen extends ProfessorScreen {
 
     private static final Color LOW = new Color(1f, 0.6f, 0.55f, 1f);
     private static final Color OK = new Color(0.55f, 0.9f, 0.65f, 1f);
-    private static final int SECTION_ROWS = 5;
 
     private record Loaded(Map<String, List<ClassInfo>> subjects, Map<String, SubjectStats> stats,
             Map<String, Map<String, int[]>> topics) {
@@ -78,17 +77,23 @@ public class ProfessorSubjectAnalysisScreen extends ProfessorScreen {
             return;
         }
         // one tab per subject
-        float tx = 90;
-        for (Map.Entry<String, SubjectStats> e : loaded.stats().entrySet()) {
-            String key = e.getKey();
-            String label = e.getValue().name() + "  (" + e.getValue().sections().size() + ")";
-            float w = Math.min(520, 60 + label.length() * 17);
-            solidButton(label, tx, 135, w, 44, key.equals(selected) ? new Color(0.2f, 0.42f, 0.78f, 1f) : BUTTON, () -> {
-                selected = key;
-                rebuild();
-            });
-            tx += w + 12;
+        float tabsW = -12;
+        for (SubjectStats s : loaded.stats().values()) {
+            tabsW += 12 + Math.min(520, 60 + (s.name() + "  (" + s.sections().size() + ")").length() * 17);
         }
+        scrollArea("subjects", 90, 133, 1740, 52, tabsW, 38, () -> {
+            float tx = 90;
+            for (Map.Entry<String, SubjectStats> e : loaded.stats().entrySet()) {
+                String key = e.getKey();
+                String label = e.getValue().name() + "  (" + e.getValue().sections().size() + ")";
+                float w = Math.min(520, 60 + label.length() * 17);
+                solidButton(label, tx, 135, w, 38, key.equals(selected) ? new Color(0.2f, 0.42f, 0.78f, 1f) : BUTTON, () -> {
+                    selected = key;
+                    rebuild();
+                });
+                tx += w + 12;
+            }
+        });
         SubjectStats st = loaded.stats().get(selected);
         String sectionWord = st.sections().size() == 1 ? "section" : "sections";
 
@@ -108,25 +113,25 @@ public class ProfessorSubjectAnalysisScreen extends ProfessorScreen {
         text("AVG GRADE", 780, 356, 160, 30, 1.2f, MUTED, Align.left);
         text("ATTENTION", 950, 356, 150, 30, 1.2f, MUTED, Align.left);
         SubjectStats.Section best = st.bestSection();
-        for (int i = 0; i < Math.min(SECTION_ROWS, st.sections().size()); i++) {
-            SubjectStats.Section s = st.sections().get(i);
-            float y = 388 + i * 53;
-            rect(90, y, 1180, 48, ROW);
-            text(s.cls().sectionName() + (s == best && st.sections().size() > 1 ? "  *" : ""), 110, y, 360, 48, 1.4f, Color.WHITE,
-                    Align.left).setEllipsis(true);
-            text(String.valueOf(s.stats().students()), 480, y, 140, 48, 1.4f, Color.WHITE, Align.left);
-            text(s.stats().completionPercent() + "%", 640, y, 120, 48, 1.4f, Color.WHITE, Align.left);
-            text(s.stats().averageGrade() < 0 ? "-" : s.stats().averageGrade() + "%", 780, y, 160, 48, 1.4f,
-                    s.stats().averageGrade() >= 0 && s.stats().averageGrade() < 50 ? LOW : Color.WHITE, Align.left);
-            text(String.valueOf(s.stats().attention().size()), 950, y, 100, 48, 1.4f, s.stats().attention().isEmpty() ? OK : LOW,
-                    Align.left);
-            ClassInfo c = s.cls();
-            solidButton("Open", 1070, y + 4, 170, 40, new Color(0.2f, 0.42f, 0.78f, 1f),
-                    () -> game.setScreen(new ProfessorClassAnalysisScreen(game, username, c)));
-        }
-        if (st.sections().size() > SECTION_ROWS) {
-            text("+ " + (st.sections().size() - SECTION_ROWS) + " more sections", 660, 322, 570, 24, 1.1f, MUTED, Align.right);
-        } else if (best != null && st.sections().size() > 1) {
+        scrollArea("sections", 86, 386, 1198, 272, 1184, st.sections().size() * 53, () -> {
+            for (int i = 0; i < st.sections().size(); i++) {
+                SubjectStats.Section s = st.sections().get(i);
+                float y = 388 + i * 53;
+                rect(90, y, 1180, 48, ROW);
+                text(s.cls().sectionName() + (s == best && st.sections().size() > 1 ? "  *" : ""), 110, y, 360, 48, 1.4f, Color.WHITE,
+                        Align.left).setEllipsis(true);
+                text(String.valueOf(s.stats().students()), 480, y, 140, 48, 1.4f, Color.WHITE, Align.left);
+                text(s.stats().completionPercent() + "%", 640, y, 120, 48, 1.4f, Color.WHITE, Align.left);
+                text(s.stats().averageGrade() < 0 ? "-" : s.stats().averageGrade() + "%", 780, y, 160, 48, 1.4f,
+                        s.stats().averageGrade() >= 0 && s.stats().averageGrade() < 50 ? LOW : Color.WHITE, Align.left);
+                text(String.valueOf(s.stats().attention().size()), 950, y, 100, 48, 1.4f, s.stats().attention().isEmpty() ? OK : LOW,
+                        Align.left);
+                ClassInfo c = s.cls();
+                solidButton("Open", 1070, y + 4, 170, 40, new Color(0.2f, 0.42f, 0.78f, 1f),
+                        () -> game.setScreen(new ProfessorClassAnalysisScreen(game, username, c)));
+            }
+        });
+        if (best != null && st.sections().size() > 1) {
             text("*  highest average grade", 660, 322, 570, 24, 1.1f, MUTED, Align.right, PixelFonts.Face.SANS);
         }
 

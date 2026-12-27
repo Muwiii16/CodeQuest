@@ -426,11 +426,11 @@ public class ProfessorQuestionEditScreen extends ProfessorScreen {
                 case ARRANGE -> {
                     List<String> right = AnswerMatcher.splitTokens(d.correct());
                     text("Right order", 1220, 520, 610, 30, 1.2f, MUTED, Align.left, Face.SANS);
-                    chipRow(right, 1220, 556, GOOD);
+                    scrollArea("order", 1220, 556, 624, 118, 610, chipRowsHeight(right), () -> chipRow(right, 1220, 556, GOOD));
                     List<String> bank = new ArrayList<>(right);
                     bank.addAll(d.distractors());
                     text("What the student picks from", 1220, 680, 610, 30, 1.2f, MUTED, Align.left, Face.SANS);
-                    chipRow(bank, 1220, 716, BUTTON);
+                    scrollArea("bank", 1220, 716, 624, 144, 610, chipRowsHeight(bank), () -> chipRow(bank, 1220, 716, BUTTON));
                 }
                 case FIND_BUG -> {
                     String[] lines = d.prompt().isEmpty() ? new String[0] : d.prompt().split("\n", -1);
@@ -454,6 +454,21 @@ public class ProfessorQuestionEditScreen extends ProfessorScreen {
             text(note, 1220, 870, 610, 60, 1.2f, MUTED, Align.topLeft, Face.SANS).setWrap(true);
             solidButton("Refresh preview", 1220, 940, 610, 56, BUTTON, this::rebuildPreview);
         });
+    }
+
+    /** How tall {@link #chipRow} draws these tokens. */
+    private static float chipRowsHeight(List<String> tokens) {
+        float cx = 0;
+        float height = 46f;
+        for (String t : tokens) {
+            float w = Math.max(60f, t.length() * 15f + 30f);
+            if (cx + w > 610) {
+                cx = 0;
+                height += 54f;
+            }
+            cx += w + 10f;
+        }
+        return height;
     }
 
     /** A wrapping row of small token buttons for the preview. */

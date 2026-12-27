@@ -27,18 +27,16 @@ public class ProfessorTestResultsScreen extends ProfessorScreen {
             PodiumBuilder.add(this, ranked, 90, 1000, 800);
         }
         text("Full ranking", 1180, 270, 600, 40, 1.9f, AMBER, Align.left);
-        float y = 325;
-        for (int i = 0; i < Math.min(ranked.size(), 9); i++) {
-            Participant p = ranked.get(i);
-            rect(1180, y, 640, 56, ROW);
-            text("#" + (i + 1), 1195, y, 80, 56, 1.6f, i < 3 ? AMBER : Color.WHITE, Align.left);
-            text(p.username(), 1280, y, 330, 56, 1.6f, Color.WHITE, Align.left);
-            text(p.score() + " pts" + (p.finished() ? "" : "  (left early)"), 1560, y, 245, 56, 1.4f, MUTED, Align.right);
-            y += 62;
-        }
-        if (ranked.size() > 9) {
-            text("+ " + (ranked.size() - 9) + " more", 1180, 890, 640, 30, 1.3f, MUTED, Align.right);
-        }
+        scrollArea("ranking", 1176, 323, 662, 600, 648, ranked.size() * 62, () -> {
+            for (int i = 0; i < ranked.size(); i++) {
+                Participant p = ranked.get(i);
+                float y = 325 + i * 62;
+                rect(1180, y, 640, 56, ROW);
+                text("#" + (i + 1), 1195, y, 80, 56, 1.6f, i < 3 ? AMBER : Color.WHITE, Align.left);
+                text(p.username(), 1280, y, 330, 56, 1.6f, Color.WHITE, Align.left);
+                text(p.score() + " pts" + (p.finished() ? "" : "  (left early)"), 1560, y, 245, 56, 1.4f, MUTED, Align.right);
+            }
+        });
         solidButton("Analysis", 1180, 940, 310, 60, new Color(0.2f, 0.42f, 0.78f, 1f),
                 () -> game.setScreen(new ProfessorTestAnalysisScreen(game, username, cls, session,
                         () -> game.setScreen(new ProfessorSectionScreen(game, username, cls)))));

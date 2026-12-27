@@ -73,32 +73,31 @@ public class ProfessorLessonAnalysisScreen extends ProfessorScreen {
         if (rows.isEmpty()) {
             text("No students in this class yet.", 110, 290, 1000, 40, 1.6f, MUTED, Align.left);
         }
-        for (int i = 0; i < Math.min(rows.size(), 9); i++) {
-            ProfessorData.LessonRow r = rows.get(i);
-            Progress p = r.progress();
-            float y = 275 + i * 58;
-            rect(90, y, 1740, 52, ROW);
-            boolean completed = p != null && p.completed();
-            String[] cells = {
-                    r.student().username(),
-                    completed ? "Completed" : p == null ? "Not started" : "In progress",
-                    p == null ? "-" : p.score() + " / " + p.max(lesson.number()),
-                    p == null ? "-" : String.valueOf(p.attempts()),
-                    r.classTestScore() == null ? "-" : r.classTestScore() + " pts",
-                    p == null || p.lastPlayed() == null ? "-" : p.lastPlayed().substring(0, Math.min(10, p.lastPlayed().length()))
-            };
-            // the name opens that student own analysis
-            solidButton(r.student().username(), 100, y + 2, 310, 48, ROW, Color.WHITE,
-                    () -> game.setScreen(new ProfessorStudentAnalysisScreen(game, username, cls, r.student(),
-                            () -> game.setScreen(new ProfessorLessonAnalysisScreen(game, username, cls, lesson)))));
-            for (int c = 1; c < cells.length; c++) {
-                Color color = c == 1 ? (completed ? new Color(0.55f, 0.9f, 0.65f, 1f) : MUTED) : Color.WHITE;
-                text(cells[c], COL_X[c], y, 300, 52, 1.4f, color, Align.left);
+        scrollArea("students", 86, 273, 1762, 524, 1748, rows.size() * 58, () -> {
+            for (int i = 0; i < rows.size(); i++) {
+                ProfessorData.LessonRow r = rows.get(i);
+                Progress p = r.progress();
+                float y = 275 + i * 58;
+                rect(90, y, 1740, 52, ROW);
+                boolean completed = p != null && p.completed();
+                String[] cells = {
+                        r.student().username(),
+                        completed ? "Completed" : p == null ? "Not started" : "In progress",
+                        p == null ? "-" : p.score() + " / " + p.max(lesson.number()),
+                        p == null ? "-" : String.valueOf(p.attempts()),
+                        r.classTestScore() == null ? "-" : r.classTestScore() + " pts",
+                        p == null || p.lastPlayed() == null ? "-" : p.lastPlayed().substring(0, Math.min(10, p.lastPlayed().length()))
+                };
+                // the name opens that student own analysis
+                solidButton(r.student().username(), 100, y + 2, 310, 48, ROW, Color.WHITE,
+                        () -> game.setScreen(new ProfessorStudentAnalysisScreen(game, username, cls, r.student(),
+                                () -> game.setScreen(new ProfessorLessonAnalysisScreen(game, username, cls, lesson)))));
+                for (int c = 1; c < cells.length; c++) {
+                    Color color = c == 1 ? (completed ? new Color(0.55f, 0.9f, 0.65f, 1f) : MUTED) : Color.WHITE;
+                    text(cells[c], COL_X[c], y, 300, 52, 1.4f, color, Align.left);
+                }
             }
-        }
-        if (rows.size() > 9) {
-            text("+ " + (rows.size() - 9) + " more students not shown", 110, 775, 800, 30, 1.2f, MUTED, Align.left);
-        }
+        });
 
         // ── where students struggled (from the answer log): topics, then the questions most missed ──
         text("Weakest topics", 90, 825, 500, 36, 1.6f, AMBER, Align.left);

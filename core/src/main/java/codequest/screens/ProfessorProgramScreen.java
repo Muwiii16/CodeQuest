@@ -28,7 +28,6 @@ public class ProfessorProgramScreen extends ProfessorScreen {
     private static final Color TEAL = new Color(0.3f, 0.77f, 0.71f, 1f);
     private static final Color COVERED = new Color(0.6f, 0.95f, 0.6f, 1f);
     private static final Color WRONG = new Color(1f, 0.5f, 0.45f, 1f);
-    private static final int MAX_SHOWN = 24;
 
     private final CampaignData campaigns = new CampaignData();
     private QuestionData questionData = new QuestionData();
@@ -87,23 +86,29 @@ public class ProfessorProgramScreen extends ProfessorScreen {
                     shown.add(raw.stripTrailing());
                 }
             }
-            float y = 310;
-            int code = 0; // the --- lines between programs are not code and do not count as covered or not
-            for (int i = 0; i < Math.min(shown.size(), MAX_SHOWN); i++) {
-                if (ProgramCoverage.isMarker(shown.get(i))) {
-                    text("--- next program ---", 1120, y, 710, 28, 1.05f, TEAL, Align.left, Face.SANS);
+            float codeW = 710;
+            for (String codeLine : shown) {
+                codeW = Math.max(codeW, codeLine.length() * 13f); // generous: a long line scrolls sideways
+            }
+            float wide = codeW;
+            boolean fits = wide <= 710;
+            float tall = shown.size() * 28f;
+            scrollArea("program", 1120, 310, 724, 630, fits ? 710 : wide, tall, () -> {
+                float y = 310;
+                int code = 0; // the --- lines between programs are not code and do not count as covered or not
+                for (int i = 0; i < shown.size(); i++) {
+                    if (ProgramCoverage.isMarker(shown.get(i))) {
+                        text("--- next program ---", 1120, y, wide, 28, 1.05f, TEAL, Align.left, Face.SANS);
+                        y += 28;
+                        continue;
+                    }
+                    Color c = code < report.coveredLines() ? COVERED
+                            : code == report.coveredLines() && report.problem() != null ? WRONG : MUTED;
+                    text(shown.get(i), 1120, y, wide, 28, 1.15f, c, Align.left, Face.MONO);
                     y += 28;
-                    continue;
+                    code++;
                 }
-                Color c = code < report.coveredLines() ? COVERED
-                        : code == report.coveredLines() && report.problem() != null ? WRONG : MUTED;
-                text(shown.get(i), 1120, y, 710, 28, 1.15f, c, Align.left, Face.MONO);
-                y += 28;
-                code++;
-            }
-            if (shown.size() > MAX_SHOWN) {
-                text("... " + (shown.size() - MAX_SHOWN) + " more lines", 1120, y, 710, 28, 1.1f, MUTED, Align.left, Face.SANS);
-            }
+            });
             text("Green = covered by a question.  Grey = no question yet.  Red = a question that does not match.\n"
                     + "A lesson can have at most " + codequest.content.ProgramChallengeProvider.MAX_SLOTS
                     + " questions (one per tower).", 1120, 950, 710, 60, 1.05f, MUTED, Align.topLeft, Face.SANS).setWrap(true);

@@ -16,6 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
@@ -201,6 +202,76 @@ public abstract class BaseScreen implements Screen {
         } finally {
             target = previous;
         }
+    }
+
+    // ── scrolling areas ──
+
+    private final java.util.Map<String, ScrollPane> scrollAreas = new java.util.HashMap<>();
+    private ScrollPane.ScrollPaneStyle areaScrollStyle;
+
+    /**
+     * Keeps content inside its box. What {@code draw} draws (in the usual screen coordinates) is shown as it is while it
+     * fits; a bigger content size turns the box into one that scrolls with the mouse wheel or its bar, sideways or up
+     * and down. The bar takes 14 pixels of the box. The scroll position survives a redraw under the same key.
+     */
+    protected void scrollArea(String key, float x, float yFromTop, float w, float h, float contentW, float contentH,
+            Runnable draw) {
+        boolean sideways = contentW > w;
+        boolean down = contentH > h;
+        if (!sideways && !down) {
+            scrollAreas.remove(key);
+            draw.run();
+            return;
+        }
+        // no culling: the pane would judge the shifted inner group by its empty bounds and hide everything in it
+        Group content = new Group() {
+            @Override
+            public void setCullingArea(com.badlogic.gdx.math.Rectangle area) {
+            }
+        };
+        content.setSize(sideways ? contentW : w - 14, down ? contentH : h - 14);
+        Group inner = new Group();
+        // the helpers measure y from the top of the screen, so the box's top left corner is moved to the content's
+        inner.setPosition(-x, content.getHeight() - (VIRTUAL_HEIGHT - yFromTop));
+        content.addActor(inner);
+        fill(inner, draw);
+        if (areaScrollStyle == null) {
+            areaScrollStyle = new ScrollPane.ScrollPaneStyle();
+            TextureRegionDrawable track = new TextureRegionDrawable(
+                    new TextureRegion(solidTexture(new Color(1f, 1f, 1f, 0.12f))));
+            TextureRegionDrawable knob = new TextureRegionDrawable(
+                    new TextureRegion(solidTexture(new Color(0.35f, 0.7f, 1f, 0.95f))));
+            track.setMinWidth(12);
+            track.setMinHeight(10);
+            knob.setMinWidth(12);
+            knob.setMinHeight(10);
+            areaScrollStyle.vScroll = track;
+            areaScrollStyle.vScrollKnob = knob;
+            areaScrollStyle.hScroll = track;
+            areaScrollStyle.hScrollKnob = knob;
+        }
+        ScrollPane old = scrollAreas.get(key);
+        ScrollPane pane = new ScrollPane(content, areaScrollStyle);
+        pane.setFadeScrollBars(false);
+        pane.setFlickScroll(false);
+        pane.setOverscroll(false, false);
+        pane.setScrollingDisabled(!sideways, !down);
+        pane.addListener(new com.badlogic.gdx.scenes.scene2d.InputListener() {
+            @Override
+            public void enter(InputEvent event, float ex, float ey, int pointer, Actor from) {
+                stage.setScrollFocus(pane); // the wheel scrolls the box under the mouse
+            }
+        });
+        placeTopLeft(pane, x, yFromTop, w, h);
+        put(pane);
+        pane.validate();
+        if (old != null) {
+            pane.setScrollX(old.getScrollX());
+            pane.setScrollY(old.getScrollY());
+        }
+        pane.updateVisualScroll();
+        stage.setScrollFocus(pane);
+        scrollAreas.put(key, pane);
     }
 
     // ── plain-shape UI helpers (flat colour rects, text, buttons, inputs) ──

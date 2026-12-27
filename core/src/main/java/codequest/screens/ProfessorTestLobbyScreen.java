@@ -104,23 +104,24 @@ public class ProfessorTestLobbyScreen extends ProfessorScreen {
                 90, 212, 1200, 34, 1.5f, MUTED, Align.left);
 
         // ── participants ──
-        float y = 270;
-        for (int i = 0; i < Math.min(ps.size(), 10); i++) {
-            Participant p = ps.get(i);
-            rect(90, y, 1160, 58, ROW);
-            text(p.username(), 110, y, 500, 58, 1.7f, Color.WHITE, Align.left);
-            String right;
-            Color c;
-            if (lobby) {
-                right = p.ready() ? "READY" : "not ready";
-                c = p.ready() ? new Color(0.55f, 0.9f, 0.65f, 1f) : MUTED;
-            } else {
-                right = p.score() + " pts" + (p.finished() ? "   finished" : "   playing...");
-                c = p.finished() ? new Color(0.55f, 0.9f, 0.65f, 1f) : MUTED;
+        scrollArea("lobby", 86, 268, 1182, 664, 1168, ps.size() * 66, () -> {
+            for (int i = 0; i < ps.size(); i++) {
+                Participant p = ps.get(i);
+                float y = 270 + i * 66;
+                rect(90, y, 1160, 58, ROW);
+                text(p.username(), 110, y, 500, 58, 1.7f, Color.WHITE, Align.left);
+                String right;
+                Color c;
+                if (lobby) {
+                    right = p.ready() ? "READY" : "not ready";
+                    c = p.ready() ? new Color(0.55f, 0.9f, 0.65f, 1f) : MUTED;
+                } else {
+                    right = p.score() + " pts" + (p.finished() ? "   finished" : "   playing...");
+                    c = p.finished() ? new Color(0.55f, 0.9f, 0.65f, 1f) : MUTED;
+                }
+                text(right, 800, y, 430, 58, 1.6f, c, Align.right);
             }
-            text(right, 800, y, 430, 58, 1.6f, c, Align.right);
-            y += 66;
-        }
+        });
         if (ps.isEmpty()) {
             text("Nobody has joined yet.", 90, 280, 1100, 40, 1.7f, MUTED, Align.left);
         }

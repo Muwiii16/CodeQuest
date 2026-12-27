@@ -24,7 +24,6 @@ public class ProfessorClassAnalysisScreen extends ProfessorScreen {
 
     private static final Color LOW = new Color(1f, 0.6f, 0.55f, 1f);
     private static final Color OK = new Color(0.55f, 0.9f, 0.65f, 1f);
-    private static final int ATTENTION_ROWS = 6;
 
     private record Loaded(ClassStats stats, ProfessorData.TopicStats topics, Map<String, Integer> certificates) {
     }
@@ -124,23 +123,21 @@ public class ProfessorClassAnalysisScreen extends ProfessorScreen {
         if (st.attention().isEmpty()) {
             text("Everyone has completed something and is averaging 50% or more.", 90, 690, 1180, 34, 1.4f, OK, Align.left);
         }
-        for (int i = 0; i < Math.min(ATTENTION_ROWS, st.attention().size()); i++) {
-            ClassStats.StudentRow r = st.attention().get(i);
-            float ry = 676 + i * 52;
-            rect(90, ry, 1180, 46, ROW);
-            solidButton(r.student().username(), 98, ry + 2, 330, 42, ROW, Color.WHITE,
-                    () -> game.setScreen(new ProfessorStudentAnalysisScreen(game, username, cls, r.student(),
-                            () -> game.setScreen(new ProfessorClassAnalysisScreen(game, username, cls)))));
-            text(r.summary().note(), 450, ry, 250, 46, 1.3f, LOW, Align.left);
-            text(r.summary().done() + " / " + r.summary().total() + " lessons", 710, ry, 200, 46, 1.3f, MUTED, Align.left);
-            text(r.summary().averageGrade() < 0 ? "-" : r.summary().averageGrade() + "%", 920, ry, 90, 46, 1.3f, Color.WHITE,
-                    Align.left);
-            text(r.summary().attempts() + " attempts", 1030, ry, 180, 46, 1.3f, MUTED, Align.left);
-        }
-        if (st.attention().size() > ATTENTION_ROWS) {
-            text("+ " + (st.attention().size() - ATTENTION_ROWS) + " more: see Overall class performance", 660, 638, 570, 26,
-                    1.1f, MUTED, Align.right, PixelFonts.Face.SANS);
-        }
+        scrollArea("attention", 86, 674, 1198, 314, 1184, st.attention().size() * 52, () -> {
+            for (int i = 0; i < st.attention().size(); i++) {
+                ClassStats.StudentRow r = st.attention().get(i);
+                float ry = 676 + i * 52;
+                rect(90, ry, 1180, 46, ROW);
+                solidButton(r.student().username(), 98, ry + 2, 330, 42, ROW, Color.WHITE,
+                        () -> game.setScreen(new ProfessorStudentAnalysisScreen(game, username, cls, r.student(),
+                                () -> game.setScreen(new ProfessorClassAnalysisScreen(game, username, cls)))));
+                text(r.summary().note(), 450, ry, 250, 46, 1.3f, LOW, Align.left);
+                text(r.summary().done() + " / " + r.summary().total() + " lessons", 710, ry, 200, 46, 1.3f, MUTED, Align.left);
+                text(r.summary().averageGrade() < 0 ? "-" : r.summary().averageGrade() + "%", 920, ry, 90, 46, 1.3f, Color.WHITE,
+                        Align.left);
+                text(r.summary().attempts() + " attempts", 1030, ry, 180, 46, 1.3f, MUTED, Align.left);
+            }
+        });
 
         // ── certificates and the AI analysis ──
         card(1340, 620, 520, 400);

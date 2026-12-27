@@ -182,16 +182,17 @@ public class ClassTestScreen extends StudentScreen {
         long ready = st.participants().stream().filter(Participant::ready).count();
         text("In the lobby:  " + st.participants().size() + "      Ready:  " + ready, 200, 300, 900, 40, 1.8f, TEAL,
                 Align.left);
-        float y = 355;
-        for (int i = 0; i < Math.min(st.participants().size(), 8); i++) {
-            Participant p = st.participants().get(i);
-            rect(200, y, 1000, 56, ROW);
-            text(p.username() + (p.studentId() == studentId ? "   (you)" : ""), 220, y, 600, 56, 1.7f, Color.WHITE,
-                    Align.left);
-            text(p.ready() ? "READY" : "not ready", 900, y, 280, 56, 1.6f,
-                    p.ready() ? new Color(0.55f, 0.9f, 0.65f, 1f) : MUTED, Align.right);
-            y += 64;
-        }
+        scrollArea("lobby", 196, 353, 1022, 600, 1008, st.participants().size() * 64, () -> {
+            for (int i = 0; i < st.participants().size(); i++) {
+                Participant p = st.participants().get(i);
+                float y = 355 + i * 64;
+                rect(200, y, 1000, 56, ROW);
+                text(p.username() + (p.studentId() == studentId ? "   (you)" : ""), 220, y, 600, 56, 1.7f, Color.WHITE,
+                        Align.left);
+                text(p.ready() ? "READY" : "not ready", 900, y, 280, 56, 1.6f,
+                        p.ready() ? new Color(0.55f, 0.9f, 0.65f, 1f) : MUTED, Align.right);
+            }
+        });
 
         boolean isReady = mine.map(Participant::ready).orElse(false);
         solidButton(isReady ? "Not ready" : "I'm ready", 1280, 355, 440, 90, isReady ? BUTTON : GOOD,

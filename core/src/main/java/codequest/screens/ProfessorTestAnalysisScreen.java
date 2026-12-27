@@ -78,29 +78,28 @@ public class ProfessorTestAnalysisScreen extends ProfessorScreen {
         for (int i = 0; i < HEADERS.length; i++) {
             text(HEADERS[i], COL_X[i], 250, 300, 46, 1.3f, AMBER, Align.left);
         }
-        for (int i = 0; i < Math.min(st.students().size(), 9); i++) {
-            TestAnalysis.StudentLine line = st.students().get(i);
-            ClassTestData.Participant p = line.participant();
-            float y = 303 + i * 53;
-            rect(90, y, 1740, 48, ROW);
-            text("#" + line.rank(), COL_X[0], y, 100, 48, 1.5f, line.rank() <= 3 ? AMBER : Color.WHITE, Align.left);
-            ProfessorData.Student student = new ProfessorData.Student(p.studentId(), p.username(),
-                    loaded.fullNames().get(p.studentId()));
-            // the name opens that student own analysis
-            solidButton(p.username(), COL_X[1] - 10, y + 2, 390, 44, ROW, Color.WHITE,
-                    () -> game.setScreen(new ProfessorStudentAnalysisScreen(game, username, cls, student,
-                            () -> game.setScreen(new ProfessorTestAnalysisScreen(game, username, cls, session, back)))));
-            text(p.score() + " pts", COL_X[2], y, 190, 48, 1.4f, Color.WHITE, Align.left);
-            text(line.answered() == 0 ? "-" : line.correct() + " / " + line.answered(), COL_X[3], y, 200, 48, 1.4f, Color.WHITE,
-                    Align.left);
-            text(line.answered() == 0 ? "-" : line.accuracyPercent() + "%", COL_X[4], y, 200, 48, 1.4f,
-                    line.answered() > 0 && line.accuracyPercent() < 50 ? LOW : Color.WHITE, Align.left);
-            text(line.answered() == 0 ? "-" : line.averageSeconds() + " s", COL_X[5], y, 180, 48, 1.4f, MUTED, Align.left);
-            text(p.finished() ? "Finished" : "Left early", COL_X[6], y, 250, 48, 1.4f, p.finished() ? OK : LOW, Align.left);
-        }
-        if (st.students().size() > 9) {
-            text("+ " + (st.students().size() - 9) + " more students not shown", 110, 780, 800, 28, 1.2f, MUTED, Align.left);
-        }
+        scrollArea("students", 86, 301, 1762, 480, 1748, st.students().size() * 53, () -> {
+            for (int i = 0; i < st.students().size(); i++) {
+                TestAnalysis.StudentLine line = st.students().get(i);
+                ClassTestData.Participant p = line.participant();
+                float y = 303 + i * 53;
+                rect(90, y, 1740, 48, ROW);
+                text("#" + line.rank(), COL_X[0], y, 100, 48, 1.5f, line.rank() <= 3 ? AMBER : Color.WHITE, Align.left);
+                ProfessorData.Student student = new ProfessorData.Student(p.studentId(), p.username(),
+                        loaded.fullNames().get(p.studentId()));
+                // the name opens that student own analysis
+                solidButton(p.username(), COL_X[1] - 10, y + 2, 390, 44, ROW, Color.WHITE,
+                        () -> game.setScreen(new ProfessorStudentAnalysisScreen(game, username, cls, student,
+                                () -> game.setScreen(new ProfessorTestAnalysisScreen(game, username, cls, session, back)))));
+                text(p.score() + " pts", COL_X[2], y, 190, 48, 1.4f, Color.WHITE, Align.left);
+                text(line.answered() == 0 ? "-" : line.correct() + " / " + line.answered(), COL_X[3], y, 200, 48, 1.4f, Color.WHITE,
+                        Align.left);
+                text(line.answered() == 0 ? "-" : line.accuracyPercent() + "%", COL_X[4], y, 200, 48, 1.4f,
+                        line.answered() > 0 && line.accuracyPercent() < 50 ? LOW : Color.WHITE, Align.left);
+                text(line.answered() == 0 ? "-" : line.averageSeconds() + " s", COL_X[5], y, 180, 48, 1.4f, MUTED, Align.left);
+                text(p.finished() ? "Finished" : "Left early", COL_X[6], y, 250, 48, 1.4f, p.finished() ? OK : LOW, Align.left);
+            }
+        });
 
         // ── where the class struggled in this test: topics, then the questions most missed ──
         text("Weakest topics", 90, 825, 500, 36, 1.6f, AMBER, Align.left);

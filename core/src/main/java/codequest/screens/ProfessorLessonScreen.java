@@ -161,24 +161,37 @@ public class ProfessorLessonScreen extends ProfessorScreen {
                 () -> game.setScreen(new ProfessorQuestionEditScreen(game, username, cls, lesson, null)));
         text(questions.size() + (questions.size() == 1 ? " question" : " questions"), 820, 214, 190, 34, 1.5f, Color.WHITE,
                 Align.left);
-        float chipX = 1020;
+        List<String> chips = new java.util.ArrayList<>();
+        float chipsW = 0;
         for (CTopic t : CTopic.values()) {
             if (counts.get(t) > 0) {
-                String chip = CosmeticTopic.label(t) + "  " + counts.get(t);
-                float chipW = 36f + chip.length() * 11f;
-                rect(chipX, 212, chipW, 36, new Color(0.2f, 0.24f, 0.33f, 1f));
-                text(chip, chipX, 212, chipW, 36, 1.15f, Color.WHITE, Align.center, PixelFonts.Face.SANS);
-                chipX += chipW + 10f;
+                chips.add(CosmeticTopic.label(t) + "  " + counts.get(t));
+                chipsW += 46f + chips.get(chips.size() - 1).length() * 11f;
             }
         }
+        scrollArea("topics", 1020, 212, 810, 46, chipsW - 10f, 36, () -> {
+            float chipX = 1020;
+            for (String chip : chips) {
+                float chipW = 36f + chip.length() * 11f;
+                rect(chipX, 212, chipW, 32, new Color(0.2f, 0.24f, 0.33f, 1f));
+                text(chip, chipX, 212, chipW, 32, 1.15f, Color.WHITE, Align.center, PixelFonts.Face.SANS);
+                chipX += chipW + 10f;
+            }
+        });
         if (lesson.hasProgram()) {
             ProgramCoverage.Report report = QuestionData.coverage(lesson.program(), questions);
-            text("Program: " + ProgramCoverage.describe(report), 820, 258, 1010, 30, 1.2f,
-                    report.complete() ? new Color(0.6f, 0.95f, 0.6f, 1f) : report.problem() != null
-                            ? new Color(1f, 0.5f, 0.45f, 1f) : AMBER, Align.left, PixelFonts.Face.SANS);
+            String line = "Program: " + ProgramCoverage.describe(report);
+            Color lineColor = report.complete() ? new Color(0.6f, 0.95f, 0.6f, 1f) : report.problem() != null
+                    ? new Color(1f, 0.5f, 0.45f, 1f) : AMBER;
+            // measured first: a long report scrolls sideways instead of running under the page buttons
+            var measure = text(line, 0, 0, 10, 10, 1.2f, lineColor, Align.left, PixelFonts.Face.SANS);
+            float lineW = measure.getPrefWidth() + 8;
+            measure.remove();
+            scrollArea("coverage", 820, 256, 740, 40, lineW, 26,
+                    () -> text(line, 820, 258, Math.max(740, lineW), 24, 1.2f, lineColor, Align.left, PixelFonts.Face.SANS));
         } else {
             text("A random question per tower topic. 0 uses built-in questions.", 820,
-                    258, 1010, 30, 1.2f, MUTED, Align.left, PixelFonts.Face.SANS);
+                    258, 740, 30, 1.2f, MUTED, Align.left, PixelFonts.Face.SANS);
         }
 
         if (questions.isEmpty()) {
@@ -195,13 +208,13 @@ public class ProfessorLessonScreen extends ProfessorScreen {
         QuestionData.bySlot(questions).forEach(shown::addAll);
         if (questions.size() > PAGE_SIZE) {
             int pages = (questions.size() + PAGE_SIZE - 1) / PAGE_SIZE;
-            solidButton("<", 1640, 252, 52, 40, page > 0 ? BUTTON : ROW, () -> {
+            solidButton("<", 1580, 252, 52, 40, page > 0 ? BUTTON : ROW, () -> {
                 if (page > 0) {
                     page--;
                     rebuildList();
                 }
             });
-            text("Page " + (page + 1) + " / " + pages, 1692, 252, 90, 40, 1.1f, MUTED, Align.center, PixelFonts.Face.SANS);
+            text("Page " + (page + 1) + " / " + pages, 1634, 252, 146, 40, 1.1f, MUTED, Align.center, PixelFonts.Face.SANS);
             solidButton(">", 1782, 252, 52, 40, page < pages - 1 ? BUTTON : ROW, () -> {
                 if (page < pages - 1) {
                     page++;

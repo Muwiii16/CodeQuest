@@ -101,17 +101,18 @@ public class ClassTestResultScreen extends StudentScreen {
         text("The podium appears when everyone is done.", 90, 960, 1740, 30, 1.4f, MUTED, Align.center);
 
         if (st != null) {
-            float y = 610;
-            for (int i = 0; i < Math.min(st.participants().size(), 5); i++) {
-                Participant p = st.participants().get(i);
-                boolean you = p.username().equals(username);
-                rect(560, y, 800, 56, you ? new Color(0.1f, 0.3f, 0.34f, 1f) : ROW);
-                text("#" + (i + 1), 580, y, 80, 56, 1.7f, i == 0 ? GOLD : Color.WHITE, Align.left);
-                text(p.username() + (you ? "  (you)" : ""), 670, y, 420, 56, 1.7f, Color.WHITE, Align.left);
-                text(p.score() + " pts" + (p.finished() ? "" : "  ..."), 1100, y, 240, 56, 1.6f,
-                        p.finished() ? new Color(0.6f, 0.9f, 0.7f, 1f) : MUTED, Align.right);
-                y += 62;
-            }
+            scrollArea("waiting", 556, 608, 822, 340, 808, st.participants().size() * 62, () -> {
+                for (int i = 0; i < st.participants().size(); i++) {
+                    Participant p = st.participants().get(i);
+                    float y = 610 + i * 62;
+                    boolean you = p.username().equals(username);
+                    rect(560, y, 800, 56, you ? new Color(0.1f, 0.3f, 0.34f, 1f) : ROW);
+                    text("#" + (i + 1), 580, y, 80, 56, 1.7f, i == 0 ? GOLD : Color.WHITE, Align.left);
+                    text(p.username() + (you ? "  (you)" : ""), 670, y, 420, 56, 1.7f, Color.WHITE, Align.left);
+                    text(p.score() + " pts" + (p.finished() ? "" : "  ..."), 1100, y, 240, 56, 1.6f,
+                            p.finished() ? new Color(0.6f, 0.9f, 0.7f, 1f) : MUTED, Align.right);
+                }
+            });
         }
     }
 
@@ -141,16 +142,17 @@ public class ClassTestResultScreen extends StudentScreen {
 
         // everyone else
         text("Full ranking", 1330, 215, 500, 40, 1.9f, TEAL, Align.left);
-        float y = 270;
-        for (int i = 0; i < Math.min(ranked.size(), 11); i++) {
-            Participant p = ranked.get(i);
-            boolean you = p.username().equals(username);
-            rect(1330, y, 500, 54, you ? new Color(0.1f, 0.3f, 0.34f, 1f) : ROW);
-            text("#" + (i + 1), 1345, y, 70, 54, 1.6f, i < 3 ? GOLD : Color.WHITE, Align.left);
-            text(p.username() + (you ? " (you)" : ""), 1420, y, 260, 54, 1.5f, Color.WHITE, Align.left);
-            text(String.valueOf(p.score()), 1660, y, 150, 54, 1.5f, MUTED, Align.right);
-            y += 60;
-        }
+        scrollArea("final", 1326, 268, 522, 668, 508, ranked.size() * 60, () -> {
+            for (int i = 0; i < ranked.size(); i++) {
+                Participant p = ranked.get(i);
+                float y = 270 + i * 60;
+                boolean you = p.username().equals(username);
+                rect(1330, y, 500, 54, you ? new Color(0.1f, 0.3f, 0.34f, 1f) : ROW);
+                text("#" + (i + 1), 1345, y, 70, 54, 1.6f, i < 3 ? GOLD : Color.WHITE, Align.left);
+                text(p.username() + (you ? " (you)" : ""), 1420, y, 260, 54, 1.5f, Color.WHITE, Align.left);
+                text(String.valueOf(p.score()), 1660, y, 150, 54, 1.5f, MUTED, Align.right);
+            }
+        });
     }
 
     @Override

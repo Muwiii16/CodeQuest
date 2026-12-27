@@ -110,29 +110,28 @@ public class ProfessorPeriodAnalysisScreen extends ProfessorScreen {
         if (students.isEmpty()) {
             text("No students in this class yet.", 110, 315, 1000, 40, 1.6f, MUTED, Align.left);
         }
-        for (int i = 0; i < Math.min(students.size(), 9); i++) {
-            PeriodSummary sum = summaries.get(i);
-            float y = 303 + i * 53;
-            rect(90, y, 1740, 48, ROW);
-            String last = sum.lastPlayed() == null ? "-" : sum.lastPlayed().substring(0, Math.min(10, sum.lastPlayed().length()));
-            String note = sum.note();
-            boolean flag = "Needs attention".equals(note) || "Not started".equals(note);
-            String[] cells = { students.get(i).username(), sum.done() + " / " + sum.total(),
-                    sum.averageGrade() < 0 ? "-" : sum.averageGrade() + "%", String.valueOf(sum.attempts()), last, note };
-            ProfessorData.Student student = students.get(i);
-            // the name opens that student's own analysis
-            solidButton(student.username(), 100, y + 2, 350, 44, ROW, Color.WHITE,
-                    () -> game.setScreen(new ProfessorStudentAnalysisScreen(game, username, cls, student,
-                            () -> game.setScreen(new ProfessorPeriodAnalysisScreen(game, username, cls)))));
-            for (int c = 1; c < cells.length; c++) {
-                Color color = c == 5 ? (flag ? LOW : MUTED) : c == 2 && sum.averageGrade() >= 0
-                        && sum.averageGrade() < PeriodSummary.LOW_GRADE ? LOW : Color.WHITE;
-                text(cells[c], COL_X[c], y, 340, 48, 1.4f, color, Align.left);
+        scrollArea("students", 86, 301, 1762, 480, 1748, students.size() * 53, () -> {
+            for (int i = 0; i < students.size(); i++) {
+                PeriodSummary sum = summaries.get(i);
+                float y = 303 + i * 53;
+                rect(90, y, 1740, 48, ROW);
+                String last = sum.lastPlayed() == null ? "-" : sum.lastPlayed().substring(0, Math.min(10, sum.lastPlayed().length()));
+                String note = sum.note();
+                boolean flag = "Needs attention".equals(note) || "Not started".equals(note);
+                String[] cells = { students.get(i).username(), sum.done() + " / " + sum.total(),
+                        sum.averageGrade() < 0 ? "-" : sum.averageGrade() + "%", String.valueOf(sum.attempts()), last, note };
+                ProfessorData.Student student = students.get(i);
+                // the name opens that student's own analysis
+                solidButton(student.username(), 100, y + 2, 350, 44, ROW, Color.WHITE,
+                        () -> game.setScreen(new ProfessorStudentAnalysisScreen(game, username, cls, student,
+                                () -> game.setScreen(new ProfessorPeriodAnalysisScreen(game, username, cls)))));
+                for (int c = 1; c < cells.length; c++) {
+                    Color color = c == 5 ? (flag ? LOW : MUTED) : c == 2 && sum.averageGrade() >= 0
+                            && sum.averageGrade() < PeriodSummary.LOW_GRADE ? LOW : Color.WHITE;
+                    text(cells[c], COL_X[c], y, 340, 48, 1.4f, color, Align.left);
+                }
             }
-        }
-        if (students.size() > 9) {
-            text("+ " + (students.size() - 9) + " more students not shown", 110, 780, 800, 28, 1.2f, MUTED, Align.left);
-        }
+        });
 
         // ── where students struggled in this period (from the answer log) ──
         text("Where students struggled in " + period.label(), 90, 825, 850, 36, 1.7f, AMBER, Align.left);
