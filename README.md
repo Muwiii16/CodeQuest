@@ -1,9 +1,19 @@
 # CodeQuest
 
-An AI-assisted educational tower-defense game for teaching introductory C to
-first-year BSCS students, built with [libGDX](https://libgdx.com/) (Java 25) and
+An AI-assisted educational tower-defense game for teaching introductory C++ (and C)
+to first-year BSCS students, built with [libGDX](https://libgdx.com/) (Java 25) and
 a Supabase backend. Students play campaign lessons and class tests; professors
 manage sections, lessons, questions and class tests.
+
+![Gameplay: the student walks past towers while correct answers build a C++ program](docs/screenshots/gameplay.jpg)
+
+## Screenshots
+
+| Answering a tower's challenge | Student main menu |
+|---|---|
+| ![A fill-in-the-blank challenge with a timer and a hint button](docs/screenshots/challenge.jpg) | ![Main menu with Campaign, Class Test, Cosmetics and Achievements](docs/screenshots/main-menu.jpg) |
+| **Cosmetics earned from lessons** | **Professor's lesson creation** |
+| ![Cosmetics screen with hats, weapons, trails and titles](docs/screenshots/cosmetics.jpg) | ![Lesson creation screen with difficulty, map and AI preview options](docs/screenshots/lesson-creation.jpg) |
 
 ## First-time setup (needed on every computer)
 
