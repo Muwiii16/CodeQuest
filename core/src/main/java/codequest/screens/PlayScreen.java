@@ -2495,7 +2495,9 @@ public class PlayScreen extends InputAdapter implements Screen {
             drawCentered("Get certificate", cert.x + cert.w / 2f, cert.y + 28 - lift(cert), 1.8f, Color.WHITE);
         }
         if (cleared && !classTest) {
-            drawCentered("Badge earned for lesson " + lesson.number() + "!  Find it under Badges and certificates.", W / 2f, 830, 1.4f,
+            drawCentered(run.rank().passes()
+                    ? "Badge earned for lesson " + lesson.number() + "!  Find it under Badges and certificates."
+                    : "This run was below rank B. Get rank B or higher to earn the lesson badge.", W / 2f, 830, 1.4f,
                     new Color(1f, 0.85f, 0.4f, 1f));
         }
         if (feedbackAvailable()) {

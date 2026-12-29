@@ -428,7 +428,7 @@ public class ProfessorStageCreationScreen extends ProfessorScreen {
         }
         // students get a certificate only once the professor says the period (or subject) is complete
         showChoice("Is this the last lesson of " + period.label() + "?",
-                "Students earn a badge for every lesson. The " + period.label() + " certificate is given only after you "
+                "Students earn a badge for each lesson passed with rank B or higher. The " + period.label() + " certificate is given only after you "
                         + "confirm the last lesson. Not sure yet? Pick the first answer: you can close the period later in "
                         + "Class management.",
                 new String[] { "Not the last", "Last of " + period.label(), "Last of the subject" },

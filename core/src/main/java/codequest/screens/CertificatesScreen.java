@@ -56,7 +56,7 @@ public class CertificatesScreen extends StudentScreen {
         stage.addActor(note);
         note.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.disabled);
         text(showCertificates ? "One per finished period, and a grand one for the whole subject."
-                : "One badge for every lesson you complete.", 975, 128, 740, 46,
+                : "One badge for every lesson passed with rank B or higher.", 975, 128, 740, 46,
                 1.1f, Color.WHITE, Align.left, PixelFonts.Face.SANS).setWrap(true);
         if (showCertificates) {
             drawCertificates();
@@ -74,7 +74,7 @@ public class CertificatesScreen extends StudentScreen {
     private void drawBadges() {
         if (badges.isEmpty()) {
             card(160, 220, 1600, 200);
-            text("No badges yet.\nComplete a lesson to earn your first one.", 200, 220, 1520, 200, 2f, MUTED, Align.center);
+            text("No badges yet.\nFinish a lesson with rank B or higher to earn your first one.", 200, 220, 1520, 200, 2f, MUTED, Align.center);
             return;
         }
         int from = page * PAGE_SIZE;

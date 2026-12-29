@@ -283,6 +283,9 @@ public class DatabaseManager {
                 bestRank = row.getString("rank", rank);
                 bestMax = row.getInt("max_score", 0); // the best score has its own maximum
             }
+            if (rank != null) {
+                bestRank = Rank.valueOf(rank).bestWith(row.getString("rank", null));
+            }
             attempts = row.getInt("attempts", 0) + 1;
         }
 

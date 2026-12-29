@@ -4,18 +4,20 @@ import codequest.content.DefaultStages;
 import codequest.data.CampaignData.ClassInfo;
 import codequest.data.CampaignData.Progress;
 import codequest.session.Grades;
+import codequest.session.Rank;
 import codequest.session.RankCalculator;
 import com.badlogic.gdx.utils.JsonValue;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 /**
- * What a student has earned. A lesson they completed gives a badge (proof of accomplishment to show the professor; it is read
- * from their progress, nothing extra is stored). Finishing every lesson of a subject gives that subject's certificate, which
- * only the server can issue (it checks the completion itself).
+ * What a student has earned. A lesson completed with rank B or higher gives a badge (proof of accomplishment to show the
+ * professor; it is read from their progress, nothing extra is stored). Getting the badge of every lesson of a grading period
+ * or subject gives its certificate, which only the server can issue (it checks the completion and ranks itself).
  */
 public class AwardsData {
 
@@ -72,7 +74,8 @@ public class AwardsData {
         for (JsonValue r : rows) {
             JsonValue stage = r.get("stage");
             JsonValue campaign = stage == null ? null : stage.get("campaign");
-            if (stage == null || campaign == null || !"lesson".equals(campaign.getString("kind", "lesson"))) {
+            if (stage == null || campaign == null || !"lesson".equals(campaign.getString("kind", "lesson"))
+                    || !Rank.passes(r.getString("rank", null))) {
                 continue;
             }
             JsonValue cls = campaign.get("class");
@@ -126,7 +129,10 @@ public class AwardsData {
     }
 
     private Subject standing(ClassInfo c, List<Lesson> lessons, Map<Long, Progress> progress) {
-        PeriodSummary sum = PeriodSummary.of(lessons, progress);
+        // only lessons passed with rank B or higher count toward a certificate
+        Map<Long, Progress> passed = new HashMap<>(progress);
+        passed.values().removeIf(p -> !Rank.passes(p.rank()));
+        PeriodSummary sum = PeriodSummary.of(lessons, passed);
         Certificate cert = null;
         if (sum.total() > 0 && sum.done() == sum.total()) {
             cert = issue(c.id(), null, sum.averageGrade());
@@ -137,7 +143,7 @@ public class AwardsData {
             if (inPeriod.isEmpty()) {
                 continue;
             }
-            PeriodSummary ps = PeriodSummary.of(inPeriod, progress);
+            PeriodSummary ps = PeriodSummary.of(inPeriod, passed);
             Certificate pc = ps.done() == ps.total() ? issue(c.id(), p, ps.averageGrade()) : null;
             periods.add(new PeriodAward(p, ps.done(), ps.total(), pc));
         }
